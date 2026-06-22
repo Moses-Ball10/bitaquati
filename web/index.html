@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="بطاقاتي - تطبيق البطاقات التعليمية">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="بطاقاتي">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Theme color for mobile browsers -->
+  <meta name="theme-color" content="#5B8DBF">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>بطاقاتي</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Loading indicator styles */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #F4F8FB;
+      font-family: 'Tajawal', sans-serif;
+      overflow: hidden;
+    }
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      gap: 20px;
+    }
+    .loading-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #8EC5FC, #5B8DBF);
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .loading-icon svg {
+      width: 48px;
+      height: 48px;
+      fill: white;
+    }
+    .loading-text {
+      color: #5B8DBF;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #D6E8F7;
+      border-top-color: #5B8DBF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-container" id="loading">
+    <div class="loading-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+    </div>
+    <div class="loading-text">بطاقاتي</div>
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    // Remove loading indicator when Flutter is ready
+    window.addEventListener('flutter-first-frame', function() {
+      const loading = document.getElementById('loading');
+      if (loading) {
+        loading.style.transition = 'opacity 0.3s';
+        loading.style.opacity = '0';
+        setTimeout(() => loading.remove(), 300);
+      }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
