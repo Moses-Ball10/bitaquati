@@ -120,6 +120,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   Widget build(BuildContext context) {
     final session = ref.watch(reviewSessionProvider);
     final catColor = widget.category.colorValue;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (session == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -135,10 +136,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8FB),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(S.reviewSession),
-        backgroundColor: const Color(0xFFF4F8FB),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         automaticallyImplyLeading: false,
         actions: [
@@ -178,13 +179,13 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
                             ..setEntry(3, 2, 0.001)
                             ..rotateY(angle),
                           child: isFront
-                              ? _buildFrontFace(currentCard, catColor)
+                              ? _buildFrontFace(currentCard, catColor, isDark)
                               : Transform(
                                   alignment: Alignment.center,
                                   transform: Matrix4.identity()
                                     ..rotateY(math.pi),
                                   child:
-                                      _buildBackFace(currentCard),
+                                      _buildBackFace(currentCard, isDark),
                                 ),
                         );
                       },
@@ -296,14 +297,14 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   }
 
   // ── Front face ──
-  Widget _buildFrontFace(Flashcard card, Color catColor) {
+  Widget _buildFrontFace(Flashcard card, Color catColor, bool isDark) {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 340),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1F2E3D) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: isDark ? Colors.transparent : Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -342,6 +343,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
                 fontSize: 54,
                 fontWeight: FontWeight.w700,
                 height: 1.3,
+                color: isDark ? const Color(0xFFE8F0F8) : null,
               ),
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
@@ -353,18 +355,18 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
   }
 
   // ── Back face ──
-  Widget _buildBackFace(Flashcard card) {
-    const bgColor = Color(0xFFEEF4FF);
-    const textColor = Color(0xFF2B5EA7);
-    const borderColor = Color(0xFFB3CEFF);
+  Widget _buildBackFace(Flashcard card, bool isDark) {
+    final bgColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFFEEF4FF);
+    final textColor = isDark ? const Color(0xFF8EC5FC) : const Color(0xFF2B5EA7);
+    final borderColor = isDark ? const Color(0xFF3A6B9F) : const Color(0xFFB3CEFF);
 
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 340),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1F2E3D) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: isDark ? Colors.transparent : Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -403,6 +405,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
                 fontSize: 46,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
+                color: isDark ? const Color(0xFFE8F0F8) : null,
               ),
               textAlign: TextAlign.center,
               textDirection: TextDirection.ltr,
@@ -539,12 +542,13 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
 
   // ── Completion screen ──
   Widget _buildCompletionScreen(BuildContext context, ReviewSession session) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final totalReviewed = session.rememberedCount + session.practiceCount;
     final rememberedPercent =
         totalReviewed > 0 ? session.rememberedCount / totalReviewed : 0.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8FB),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -557,10 +561,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F9F2),
+                    color: isDark ? const Color(0xFF1E3A5F) : const Color(0xFFF0F9F2),
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: const Color(0xFFA8DDB5), width: 2),
+                        color: isDark ? const Color(0xFF3A6B9F) : const Color(0xFFA8DDB5), width: 2),
                   ),
                   child: const Center(
                     child: Text('🎉', style: TextStyle(fontSize: 48)),
@@ -580,11 +584,11 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen>
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: isDark ? const Color(0xFF1F2E3D) : Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
+                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),

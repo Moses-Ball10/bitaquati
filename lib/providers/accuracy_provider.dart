@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/flashcard.dart';
 import 'periods_provider.dart';
+import 'cards_provider.dart';
 
 /// Holds accuracy data for a single category in the current period
 class CategoryAccuracy {
@@ -23,12 +24,13 @@ class CategoryAccuracy {
 
 /// Compute accuracy for a category within its period window.
 /// Looks at cards reviewed within the current period (today for daily, this week, etc.)
-final categoryAccuracyProvider = FutureProvider.family<CategoryAccuracy,
-    ({String periodId, String categoryId, int intervalDays})>((ref, params) async {
-  final service = ref.watch(firestoreServiceProvider);
-  final cards = await service.getCards(params.periodId, params.categoryId);
+final categoryAccuracyProvider = Provider.family<AsyncValue<CategoryAccuracy>,
+    ({String periodId, String categoryId, int intervalDays})>((ref, params) {
+  final cardsAsync = ref.watch(cardsStreamProvider(
+      (periodId: params.periodId, categoryId: params.categoryId)));
 
-  if (cards.isEmpty) return CategoryAccuracy.empty;
+  return cardsAsync.whenData((cards) {
+    if (cards.isEmpty) return CategoryAccuracy.empty;
 
   // Determine the period window start
   final now = DateTime.now();
@@ -54,11 +56,12 @@ final categoryAccuracyProvider = FutureProvider.family<CategoryAccuracy,
       ? goodCardsCount / reviewedInPeriod.length
       : 0.0;
 
-  return CategoryAccuracy(
-    totalReviewed: reviewedInPeriod.length,
-    masteredCount: goodCardsCount,
-    accuracy: accuracy.clamp(0.0, 1.0),
-  );
+    return CategoryAccuracy(
+      totalReviewed: reviewedInPeriod.length,
+      masteredCount: goodCardsCount,
+      accuracy: accuracy.clamp(0.0, 1.0),
+    );
+  });
 });
 
 /// Get the start of the current period window based on interval days

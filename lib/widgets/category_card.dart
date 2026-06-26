@@ -25,6 +25,11 @@ class CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final categoryColor = category.colorValue;
+    
+    final int effectiveReviewed = reviewedThisPeriod ?? category.reviewedCards;
+    final double effectiveProgress = category.totalCards > 0 
+        ? effectiveReviewed / category.totalCards 
+        : 0.0;
 
     return GestureDetector(
       onTap: onTap,
@@ -117,7 +122,7 @@ class CategoryCard extends StatelessWidget {
                   if (accuracy != null) _buildAccuracyBadge(context, isDark),
                   if (accuracy != null) const SizedBox(width: 10),
                   Text(
-                    '${category.reviewedCards}/${category.totalCards}',
+                    '$effectiveReviewed/${category.totalCards}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: categoryColor,
                           fontWeight: FontWeight.w600,
@@ -128,7 +133,7 @@ class CategoryCard extends StatelessWidget {
               const SizedBox(height: 8),
               // Progress bar
               GradientProgressBar(
-                value: category.progressPercent,
+                value: effectiveProgress,
                 height: 6,
                 gradient: [
                   categoryColor.withValues(alpha: 0.6),

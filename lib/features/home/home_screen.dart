@@ -11,6 +11,7 @@ import '../../providers/accuracy_provider.dart';
 import '../../widgets/progress_bar.dart';
 import '../../widgets/category_card.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/utils/date_utils.dart';
 import '../add_card/add_card_screen.dart';
 import '../review/category_detail_screen.dart';
 
@@ -67,10 +68,26 @@ class HomeScreen extends ConsumerWidget {
     bool isDark,
   ) {
     // Calculate overall progress
-    final totalCards =
-        allCategories.fold<int>(0, (sum, c) => sum + c.totalCards);
-    final reviewedCards =
-        allCategories.fold<int>(0, (sum, c) => sum + c.reviewedCards);
+    int totalCards = 0;
+    int reviewedCards = 0;
+
+    for (final cat in allCategories) {
+      final period = periods.firstWhere(
+        (p) => p.id == cat.periodId,
+        orElse: () => Period.defaults.first,
+      );
+      totalCards += cat.totalCards;
+
+      if (AppDateUtils.shouldResetCycle(cat.cycleStart, period.intervalDays)) {
+        // Trigger a background reset
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(categoriesProvider).resetCycleIfNeeded(period.id, cat, period.intervalDays);
+        });
+      } else {
+        reviewedCards += cat.reviewedCards;
+      }
+    }
+
     final overallProgress = totalCards > 0 ? reviewedCards / totalCards : 0.0;
 
     return CustomScrollView(
@@ -320,11 +337,14 @@ class _CategoryCardWithAccuracy extends ConsumerWidget {
       intervalDays: period.intervalDays,
     )));
 
+    final needsReset = AppDateUtils.shouldResetCycle(category.cycleStart, period.intervalDays);
+    final fallbackReviewed = needsReset ? 0 : category.reviewedCards;
+
     return CategoryCard(
       category: category,
       periodName: period.name,
       accuracy: accuracyAsync.valueOrNull?.accuracy,
-      reviewedThisPeriod: accuracyAsync.valueOrNull?.totalReviewed,
+      reviewedThisPeriod: accuracyAsync.valueOrNull?.totalReviewed ?? fallbackReviewed,
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
